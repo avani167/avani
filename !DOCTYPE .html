@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Lost & Found Recovery System</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+    margin: 0;
+}
+
+header {
+    background: #1e88e5;
+    color: white;
+    padding: 15px;
+    text-align: center;
+}
+
+.container {
+    max-width: 700px;
+    margin: 30px auto;
+    background: white;
+    padding: 20px;
+    border-radius: 6px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+input, select, textarea, button {
+    width: 100%;
+    margin: 8px 0;
+    padding: 10px;
+}
+
+button {
+    background: #1e88e5;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #1565c0;
+}
+
+.verification {
+    background: #f1f1f1;
+    padding: 10px;
+    text-align: center;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+.success {
+    color: green;
+    font-weight: bold;
+    text-align: center;
+}
+
+.error {
+    color: red;
+    font-weight: bold;
+    text-align: center;
+}
+
+.item {
+    background: #f1f1f1;
+    padding: 10px;
+    margin: 6px 0;
+    border-radius: 4px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Lost & Found Recovery System</h1>
+<p>Secure Item Reporting with Verification</p>
+</header>
+
+<div class="container">
+
+<h2>Report Lost / Found Item</h2>
+
+<form id="reportForm">
+
+<select id="type" required>
+    <option value="">Select Report Type</option>
+    <option value="Lost">Lost Item</option>
+    <option value="Found">Found Item</option>
+</select>
+
+<input type="text" id="itemName" placeholder="Item Name" required>
+<textarea id="description" placeholder="Item Description" required></textarea>
+<input type="text" id="location" placeholder="Location" required>
+<input type="email" id="email" placeholder="Your Email" required>
+
+<div class="verification">
+    Verification Code: <span id="code"></span>
+</div>
+
+<input type="text" id="userCode" placeholder="Enter Verification Code" required>
+
+<button type="submit">Submit Report</button>
+</form>
+
+<p id="message"></p>
+
+<hr>
+
+<h3>Reported Items</h3>
+<div id="itemsList"></div>
+
+</div>
+
+<script>
+let reports = JSON.parse(localStorage.getItem("reports")) || [];
+let verificationCode;
+
+// Generate verification code
+function generateCode() {
+    verificationCode = Math.floor(100000 + Math.random() * 900000);
+    document.getElementById("code").innerText = verificationCode;
+}
+generateCode();
+
+// Handle form submission
+document.getElementById("reportForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const type = document.getElementById("type").value;
+    const itemName = document.getElementById("itemName").value.trim();
+    const description = document.getElementById("description").value.trim();
+    const location = document.getElementById("location").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const userCode = document.getElementById("userCode").value.trim();
+    const message = document.getElementById("message");
+
+    if (!type || !itemName || !description || !location || !email || !userCode) {
+        message.innerHTML = "<p class='error'>Please fill all fields.</p>";
+        return;
+    }
+
+    if (userCode != verificationCode) {
+        message.innerHTML = "<p class='error'>Invalid verification code. Submission blocked.</p>";
+        return;
+    }
+
+    const report = { type, itemName, description, location, email };
+    reports.push(report);
+    localStorage.setItem("reports", JSON.stringify(reports));
+
+    // Check for matching lost/found item
+    const match = reports.find(r =>
+        r !== report &&
+        r.type !== type &&
+        r.itemName.toLowerCase() === itemName.toLowerCase() &&
+        r.location.toLowerCase() === location.toLowerCase()
+    );
+
+    if (match) {
+        message.innerHTML = "<p class='success'>⚠ MATCH FOUND! A similar item was already reported.</p>";
+    } else {
+        message.innerHTML = "<p class='success'>Report submitted successfully.</p>";
+    }
+
+    this.reset();
+    generateCode();
+    displayReports();
+});
+
+// Display reports
+function displayReports() {
+    const list = document.getElementById("itemsList");
+    list.innerHTML = "";
+
+    reports.forEach(r => {
+        list.innerHTML += `
+            <div class="item">
+                <strong>${r.type}</strong><br>
+                Item: ${r.itemName}<br>
+                Location: ${r.location}<br>
+                Contact: ${r.email}
+            </div>
+        `;
+    });
+}
+
+displayReports();
+</script>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Lost & Found Recovery System</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+    margin: 0;
+}
+
+header {
+    background: #1e88e5;
+    color: white;
+    padding: 15px;
+    text-align: center;
+}
+
+.container {
+    max-width: 700px;
+    margin: 30px auto;
+    background: white;
+    padding: 20px;
+    border-radius: 6px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+input, select, textarea, button {
+    width: 100%;
+    margin: 8px 0;
+    padding: 10px;
+}
+
+button {
+    background: #1e88e5;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #1565c0;
+}
+
+.verification {
+    background: #f1f1f1;
+    padding: 10px;
+    text-align: center;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+.success {
+    color: green;
+    font-weight: bold;
+    text-align: center;
+}
+
+.error {
+    color: red;
+    font-weight: bold;
+    text-align: center;
+}
+
+.item {
+    background: #f1f1f1;
+    padding: 10px;
+    margin: 6px 0;
+    border-radius: 4px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Lost & Found Recovery System</h1>
+<p>Secure Item Reporting with Verification</p>
+</header>
+
+<div class="container">
+
+<h2>Report Lost / Found Item</h2>
+
+<form id="reportForm">
+
+<select id="type" required>
+    <option value="">Select Report Type</option>
+    <option value="Lost">Lost Item</option>
+    <option value="Found">Found Item</option>
+</select>
+
+<input type="text" id="itemName" placeholder="Item Name" required>
+<textarea id="description" placeholder="Item Description" required></textarea>
+<input type="text" id="location" placeholder="Location" required>
+<input type="email" id="email" placeholder="Your Email" required>
+
+<div class="verification">
+    Verification Code: <span id="code"></span>
+</div>
+
+<input type="text" id="userCode" placeholder="Enter Verification Code" required>
+
+<button type="submit">Submit Report</button>
+</form>
+
+<p id="message"></p>
+
+<hr>
+
+<h3>Reported Items</h3>
+<div id="itemsList"></div>
+
+</div>
+
+<script>
+let reports = JSON.parse(localStorage.getItem("reports")) || [];
+let verificationCode;
+
+// Generate verification code
+function generateCode() {
+    verificationCode = Math.floor(100000 + Math.random() * 900000);
+    document.getElementById("code").innerText = verificationCode;
+}
+generateCode();
+
+// Handle form submission
+document.getElementById("reportForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const type = document.getElementById("type").value;
+    const itemName = document.getElementById("itemName").value.trim();
+    const description = document.getElementById("description").value.trim();
+    const location = document.getElementById("location").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const userCode = document.getElementById("userCode").value.trim();
+    const message = document.getElementById("message");
+
+    if (!type || !itemName || !description || !location || !email || !userCode) {
+        message.innerHTML = "<p class='error'>Please fill all fields.</p>";
+        return;
+    }
+
+    if (userCode != verificationCode) {
+        message.innerHTML = "<p class='error'>Invalid verification code. Submission blocked.</p>";
+        return;
+    }
+
+    const report = { type, itemName, description, location, email };
+    reports.push(report);
+    localStorage.setItem("reports", JSON.stringify(reports));
+
+    // Check for matching lost/found item
+    const match = reports.find(r =>
+        r !== report &&
+        r.type !== type &&
+        r.itemName.toLowerCase() === itemName.toLowerCase() &&
+        r.location.toLowerCase() === location.toLowerCase()
+    );
+
+    if (match) {
+        message.innerHTML = "<p class='success'>⚠ MATCH FOUND! A similar item was already reported.</p>";
+    } else {
+        message.innerHTML = "<p class='success'>Report submitted successfully.</p>";
+    }
+
+    this.reset();
+    generateCode();
+    displayReports();
+});
+
+// Display reports
+function displayReports() {
+    const list = document.getElementById("itemsList");
+    list.innerHTML = "";
+
+    reports.forEach(r => {
+        list.innerHTML += `
+            <div class="item">
+                <strong>${r.type}</strong><br>
+                Item: ${r.itemName}<br>
+                Location: ${r.location}<br>
+                Contact: ${r.email}
+            </div>
+        `;
+    });
+}
+
+displayReports();
+</script>
+
+</body>
+</html>
